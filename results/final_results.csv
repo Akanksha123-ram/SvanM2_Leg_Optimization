@@ -1,0 +1,11 @@
+Parameter,Value,Unit,Status,Meaning
+Robot Mass,13.0,kg,Confirmed,Total robot mass
+Torso Length,0.400,m,Confirmed,Relevant torso length
+Thigh Length,0.190,m,Confirmed,Upper leg length
+Shank Length,0.175,m,Confirmed,Lower leg length
+Transmission Ratio,2.0,-,Confirmed,Knee transmission ratio
+Peak Actuator Torque,11.92,Nm,Confirmed,Maximum actuator torque
+Maximum Calculated Torque,1.8639,Nm,PASS,Maximum torque from angle sweep
+Worst-case Angle,0,degree,PASS,Angle producing maximum torque
+Torque Margin,10.0561,Nm,PASS,Remaining actuator torque capacity
+Overall Validation,PASS,-,PASS,Prototype torque validation

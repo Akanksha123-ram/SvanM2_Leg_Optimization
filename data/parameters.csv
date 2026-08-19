@@ -1,0 +1,7 @@
+Parameter,Symbol,Value,Unit,Source,Status,Meaning
+Robot Mass,m_r,13,kg,Thesis/Assessment,Confirmed,Total robot mass
+Torso Length,L_t,0.400,m,Thesis/Assessment,Confirmed,Relevant torso length
+Thigh Length,l_1,0.190,m,Thesis/Assessment,Confirmed,Upper leg length
+Shank Length,l_2,0.175,m,Thesis/Assessment,Confirmed,Lower leg length
+Transmission Ratio,gamma,2,-,Thesis/Assessment,Confirmed,Knee transmission ratio
+Peak Actuator Torque,tau_max,11.92,Nm,Thesis/Assessment,Confirmed,Maximum actuator torque
