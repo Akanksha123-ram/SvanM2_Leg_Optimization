@@ -1,8 +1,8 @@
-\# Physics-Based Multi-Objective Optimization of a Quadruped Robot Leg
+# Physics-Based Multi-Objective Optimization of a Quadruped Robot Leg
 
 
 
-\## Project Overview
+# Project Overview
 
 
 
@@ -26,11 +26,11 @@ for the quadruped leg optimization problem.
 
 
 
-\---
+---
 
 
 
-\## Baseline Parameters
+# Baseline Parameters
 
 
 
@@ -56,11 +56,11 @@ for the quadruped leg optimization problem.
 
 
 
-\---
+---
 
 
 
-\## Model
+# Model
 
 
 
@@ -72,7 +72,7 @@ The joint coordinates are:
 
 
 
-q = \[q1, q2]
+q = [q1, q2]
 
 
 
@@ -80,9 +80,9 @@ where:
 
 
 
-\- q1 = hip/thigh angle
+ q1 = hip/thigh angle
 
-\- q2 = relative knee angle
+ q2 = relative knee angle
 
 
 
@@ -102,11 +102,11 @@ The analytical Jacobian is verified using central finite differences.
 
 
 
-\---
+---
 
 
 
-\## Dynamics
+# Dynamics
 
 
 
@@ -122,17 +122,17 @@ The implementation includes:
 
 
 
-\- mass matrix M(q)
+ mass matrix M(q)
 
-\- Coriolis/centrifugal contribution
+ Coriolis/centrifugal contribution
 
-\- gravity vector
+ gravity vector
 
-\- link masses
+ link masses
 
-\- link centre-of-mass locations
+ link centre-of-mass locations
 
-\- link inertias
+ link inertias
 
 
 
@@ -140,11 +140,11 @@ The mass matrix is checked for symmetry and positive definiteness.
 
 
 
-\---
+---
 
 
 
-\## Transmission
+# Transmission
 
 
 
@@ -180,11 +180,11 @@ tau\_max = 11.92 Nm
 
 
 
-\---
+---
 
 
 
-\## Optimization
+# Optimization
 
 
 
@@ -192,11 +192,11 @@ The optimization evaluates candidate combinations of:
 
 
 
-\- thigh length
+ thigh length
 
-\- shank length
+ shank length
 
-\- knee transmission ratio
+ knee transmission ratio
 
 
 
@@ -204,11 +204,11 @@ The current design domain follows the assignment:
 
 
 
-\- thigh lengths: 0.190, 0.208 and 0.240 m
+ thigh lengths: 0.190, 0.208 and 0.240 m
 
-\- total leg length: 0.35 to 0.45 m
+ total leg length: 0.35 to 0.45 m
 
-\- transmission ratio: 1.0 to 2.0
+ transmission ratio: 1.0 to 2.0
 
 
 
@@ -216,13 +216,13 @@ The evaluated objectives are:
 
 
 
-1\. Maximize foot-force capability
+1 Maximize foot-force capability
 
-2\. Maximize usable workspace
+2 Maximize usable workspace
 
-3\. Minimize actuator torque demand
+3 Minimize actuator torque demand
 
-4\. Minimize moving leg mass
+4 Minimize moving leg mass
 
 
 
@@ -238,11 +238,11 @@ normalized preference rule.
 
 
 
-\---
+---
 
 
 
-\## Verification
+# Verification
 
 
 
@@ -258,19 +258,19 @@ The current verification suite checks:
 
 
 
-\- forward kinematics
+ forward kinematics
 
-\- analytical versus finite-difference Jacobian
+ analytical versus finite-difference Jacobian
 
-\- mass matrix symmetry
+ mass matrix symmetry
 
-\- mass matrix positive definiteness
+ mass matrix positive definiteness
 
-\- gravity behaviour
+ gravity behaviour
 
-\- transmission round-trip consistency
+ transmission round-trip consistency
 
-\- actuator torque limit
+ actuator torque limit
 
 
 
@@ -282,11 +282,11 @@ Current test result:
 
 
 
-\---
+---
 
 
 
-\## Results
+# Results
 
 
 
@@ -302,21 +302,21 @@ Important files include:
 
 
 
-\- optimization\_results.csv
+ optimization\_results.csv
 
-\- pareto\_front.csv
+ pareto\_front.csv
 
-\- pareto\_designs.csv
+ pareto\_designs.csv
 
-\- baseline\_vs\_optimized.csv
+ baseline\_vs\_optimized.csv
 
-\- optimization\_convergence.csv
+ optimization\_convergence.csv
 
-\- workspace\_analysis.csv
+ workspace\_analysis.csv
 
-\- workspace\_force.csv
+ workspace\_force.csv
 
-\- final\_results.csv
+ final\_results.csv
 
 
 
@@ -332,25 +332,25 @@ Important figures include:
 
 
 
-\- angle\_vs\_torque.png
+ angle\_vs\_torque.png
 
-\- force\_capability\_workspace.png
+ force\_capability\_workspace.png
 
-\- usable\_workspace.png
+ usable\_workspace.png
 
-\- pareto\_force\_vs\_mass.png
+ pareto\_force\_vs\_mass.png
 
-\- pareto\_force\_vs\_torque.png
+ pareto\_force\_vs\_torque.png
 
-\- optimization\_convergence.png
-
-
-
-\---
+ optimization\_convergence.png
 
 
 
-\## Reproducibility
+---
+
+
+
+# Reproducibility
 
 
 
@@ -358,7 +358,7 @@ Run commands from the project root.
 
 
 
-\### Jacobian verification
+## Jacobian verification
 
 
 

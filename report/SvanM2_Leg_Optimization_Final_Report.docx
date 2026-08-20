@@ -1,0 +1,1057 @@
+PHYSICS-BASED MULTI-OBJECTIVE OPTIMIZATION OF A QUADRUPED ROBOT LEG
+
+SvanM2 Leg Optimization Project Report
+
+Submitted By:
+Akanksha Pandey
+
+1. INTRODUCTION
+
+This project is about studying and improving the design of a quadruped robot leg using a physics-based computational model.
+
+The robot considered in this work is the SvanM2 quadruped platform. The leg is modeled as a two-link mechanism consisting of a thigh and a shank. The main idea of the project is to change the leg dimensions and transmission ratio and then check how these changes affect the performance of the leg.
+
+Four main things are considered in this project:
+
+1. Foot-force capability
+2. Usable workspace
+3. Actuator torque requirement
+4. Moving leg mass
+
+These four things are related to each other. For example, increasing the leg size can increase the workspace, but it can also increase the mass and torque requirement. Because of this, selecting a leg design is a trade-off rather than simply maximizing one value.
+
+A Python-based model was developed for this purpose. The project includes kinematics, Jacobian calculation, force mapping, dynamics, torque analysis, workspace analysis and multi-objective optimization.
+
+The final results were compared with the given baseline SvanM2 parameters.
+
+
+2. PROJECT OBJECTIVE
+
+The main objective of this project is to find a suitable leg configuration for the SvanM2 robot by changing the leg geometry and transmission ratio.
+
+The project was carried out with the following objectives:
+
+- Calculate the position of the foot for different joint angles.
+- Calculate the Jacobian of the two-link leg.
+- Calculate joint torque for an external foot force.
+- Check the dynamic model of the leg.
+- Study actuator torque over different angles.
+- Calculate the usable workspace.
+- Compare different leg dimensions.
+- Generate Pareto-optimal designs.
+- Compare the baseline design with the selected design.
+- Check whether the calculated torque stays below the actuator limit.
+
+
+3. ROBOT PARAMETERS
+
+The baseline parameters used in the project are given below.
+
+Robot mass = 13.0 kg
+
+Torso length = 0.400 m
+
+Thigh length = 0.190 m
+
+Shank length = 0.175 m
+
+Transmission ratio = 2.0
+
+Maximum actuator torque = 11.92 Nm
+
+Gravity = 9.81 m/s²
+
+
+The total baseline leg length is:
+
+L = l1 + l2
+
+L = 0.190 + 0.175
+
+L = 0.365 m
+
+
+These values were used as the starting point for the calculations and optimization.
+
+
+4. BASIC LEG MODEL
+
+For the calculations, the robot leg was treated as a planar two-link mechanism.
+
+The two links are:
+
+- Thigh link
+- Shank link
+
+The joint variables are represented as:
+
+q = [q1, q2]
+
+where q1 represents the thigh/hip angle and q2 represents the relative knee angle.
+
+This model is a simplified representation of the actual robot leg. It is useful for studying the effect of link lengths, joint angles and transmission ratio without making the model unnecessarily complicated.
+
+
+5. FORWARD KINEMATICS
+
+Forward kinematics is used to calculate the position of the foot from the joint angles.
+
+For the two-link leg, the equations used are:
+
+x = l1 cos(q1) + l2 cos(q1 + q2)
+
+y = l1 sin(q1) + l2 sin(q1 + q2)
+
+
+Here:
+
+x = horizontal position of the foot
+
+y = vertical position of the foot
+
+l1 = thigh length
+
+l2 = shank length
+
+q1 = first joint angle
+
+q2 = second joint angle
+
+
+For the baseline leg:
+
+l1 = 0.190 m
+
+l2 = 0.175 m
+
+
+The code was tested using different joint configurations.
+
+For one of the verification configurations, the calculated position was approximately:
+
+x = 2.23 × 10^-17 m
+
+y = 0.365 m
+
+
+The x value is effectively zero because it is only a very small numerical value caused by floating-point calculation. The result is therefore consistent with the expected vertical leg configuration.
+
+
+6. JACOBIAN
+
+The Jacobian is important because it connects joint motion with foot motion. It is also used for calculating the torque produced by an external force at the foot.
+
+Starting from the forward kinematics equations, the Jacobian used in the project is:
+
+J11 = -l1 sin(q1) - l2 sin(q1 + q2)
+
+J12 = -l2 sin(q1 + q2)
+
+J21 = l1 cos(q1) + l2 cos(q1 + q2)
+
+J22 = l2 cos(q1 + q2)
+
+
+Therefore,
+
+J =
+
+[ -l1 sin(q1)-l2 sin(q1+q2)     -l2 sin(q1+q2) ]
+
+[  l1 cos(q1)+l2 cos(q1+q2)      l2 cos(q1+q2) ]
+
+
+The analytical Jacobian was compared with a numerical Jacobian calculated using the central finite-difference method.
+
+This was done to make sure that the analytical equation used in the code was correct.
+
+
+7. FORCE MAPPING
+
+The Jacobian can also be used to convert an external force at the foot into joint torque.
+
+The relation used is:
+
+tau = J^T F
+
+
+where:
+
+tau = joint torque
+
+J = Jacobian
+
+F = external force
+
+
+As one test case, a vertical foot force of:
+
+Fy = 10 N
+
+was applied.
+
+The calculated joint torques were approximately:
+
+tau1 = 2.7703 Nm
+
+tau2 = 1.1249 Nm
+
+
+This test confirms that the force-mapping part of the model is working and that the external foot force can be related to the required joint torques.
+
+
+8. DYNAMIC MODEL
+
+A basic rigid-body dynamic model was also included in the project.
+
+The general equation used is:
+
+tau = M(q)q_ddot + C(q,q_dot)q_dot + g(q)
+
+
+where:
+
+M(q) is the mass matrix
+
+C(q,q_dot) represents Coriolis and centrifugal effects
+
+g(q) is the gravity term
+
+
+The model includes:
+
+- Link masses
+- Centre of mass locations
+- Link inertias
+- Mass matrix
+- Gravity
+- Coriolis/centrifugal terms
+
+
+The mass matrix was checked for symmetry and positive definiteness.
+
+These checks are useful because an incorrectly implemented mass matrix can produce physically incorrect results later in the calculation.
+
+
+9. GRAVITY CALCULATION
+
+The total gravitational force for the 13 kg robot was calculated using:
+
+F = mg
+
+
+Using:
+
+m = 13 kg
+
+g = 9.81 m/s²
+
+
+gives:
+
+F = 13 × 9.81
+
+F = 127.53 N
+
+
+This value is used as a basic reference in the dynamics part of the project.
+
+
+10. TRANSMISSION RATIO
+
+The baseline knee transmission ratio is:
+
+gamma = 2.0
+
+
+The convention used in the project is:
+
+tau_actuator = tau_joint / gamma
+
+
+Therefore:
+
+tau_joint = gamma × tau_actuator
+
+
+The actuator torque is then compared with the maximum available actuator torque of:
+
+11.92 Nm
+
+
+The transmission ratio is also included in the optimization because changing the ratio changes the actuator-side torque requirement.
+
+
+11. TORQUE ANALYSIS
+
+Torque was checked over a range of leg angles.
+
+The final angle-sweep validation produced the following result:
+
+Maximum calculated torque = 1.8639 Nm
+
+Worst-case angle = 0 degrees
+
+Maximum actuator torque = 11.92 Nm
+
+
+The available torque margin is:
+
+Torque margin = 11.92 - 1.8639
+
+Torque margin = 10.0561 Nm
+
+
+Therefore, the calculated torque is below the specified actuator limit.
+
+Validation result:
+
+PASS
+
+
+Figure:
+Insert angle_vs_torque.png here.
+
+Caption:
+Actuator torque variation over the evaluated leg angle range.
+
+
+12. WORKSPACE ANALYSIS
+
+Workspace analysis was performed to see how much useful movement is available at the foot for different leg configurations.
+
+The workspace depends mainly on the link lengths and joint configuration.
+
+For the baseline design, the calculated workspace value used in the optimization was:
+
+0.350 m
+
+
+For the selected design, the calculated value was:
+
+0.320 m
+
+
+The selected design has a smaller workspace because the total leg length is reduced.
+
+Figure:
+Insert usable_workspace.png here.
+
+Caption:
+Usable workspace of the modeled leg.
+
+
+13. FORCE CAPABILITY
+
+Force capability was calculated using the Jacobian and the available actuator torque.
+
+The baseline design produced:
+
+Force capability = 70.7657 N
+
+
+The selected design produced:
+
+Force capability = 74.0110 N
+
+
+The percentage improvement is:
+
+[(74.0110 - 70.7657) / 70.7657] × 100
+
+= approximately 4.59%
+
+
+Therefore, the selected geometry gives about 4.59% higher calculated force capability than the baseline geometry.
+
+Figure:
+Insert force_capability_workspace.png here.
+
+Caption:
+Force capability across the usable workspace.
+
+
+14. OPTIMIZATION APPROACH
+
+After implementing the individual calculations, the next step was to evaluate different leg designs.
+
+The main design variables were:
+
+- Thigh length
+- Shank length
+- Transmission ratio
+
+
+The considered thigh length values included:
+
+0.190 m
+
+0.208 m
+
+0.240 m
+
+
+The total leg length was considered in the range:
+
+0.35 m to 0.45 m
+
+
+The transmission ratio was considered in the range:
+
+1.0 to 2.0
+
+
+For each candidate design, the model calculated the main performance values.
+
+The four objectives were:
+
+- Higher force capability
+- Higher workspace
+- Lower actuator torque
+- Lower moving leg mass
+
+
+Since improving one objective can make another objective worse, Pareto analysis was used.
+
+
+15. OPTIMIZATION RESULTS
+
+The optimization generated multiple feasible designs.
+
+Some of the results are shown below.
+
+Design 1:
+
+l1 = 0.190 m
+
+l2 = 0.160 m
+
+gamma = 2.0
+
+Total length = 0.350 m
+
+Force capability = 74.011 N
+
+Workspace = 0.320 m
+
+Actuator torque = 1.611 Nm
+
+Leg mass = 3.371 kg
+
+
+Design 2:
+
+l1 = 0.208 m
+
+l2 = 0.142 m
+
+gamma = 2.0
+
+Total length = 0.350 m
+
+Force capability = 74.506 N
+
+Workspace = 0.284 m
+
+Actuator torque = 1.600 Nm
+
+Leg mass = 3.407 kg
+
+
+Design 3:
+
+l1 = 0.240 m
+
+l2 = 0.110 m
+
+gamma = 2.0
+
+Total length = 0.350 m
+
+Force capability = 75.401 N
+
+Workspace = 0.220 m
+
+Actuator torque = 1.581 Nm
+
+Leg mass = 3.469 kg
+
+
+These results show the main trade-off in the optimization.
+
+For example, Design 3 gives a higher force capability and lower actuator torque, but its workspace is considerably smaller.
+
+Because of this, simply selecting the design with the highest force would not be the best approach.
+
+
+16. PARETO ANALYSIS
+
+The Pareto front was generated from the feasible designs.
+
+Representative results are:
+
+l1      l2       gamma    Total Length    Force       Workspace    Torque      Mass
+
+0.190   0.160    2.0      0.350           74.011      0.320        1.611       3.371
+
+0.190   0.167    2.0      0.357           72.533      0.333        1.643       3.429
+
+0.190   0.173    2.0      0.363           71.112      0.347        1.676       3.486
+
+0.190   0.180    2.0      0.370           69.746      0.360        1.709       3.543
+
+0.190   0.187    2.0      0.377           68.432      0.373        1.742       3.600
+
+0.208   0.142    2.0      0.350           74.506      0.284        1.600       3.407
+
+0.208   0.195    2.0      0.403           64.000      0.391        1.862       3.864
+
+0.208   0.209    2.0      0.417           61.821      0.416        1.928       3.978
+
+0.240   0.110    2.0      0.350           75.401      0.220        1.581       3.469
+
+0.240   0.210    2.0      0.450           57.493      0.420        2.073       4.326
+
+
+The Pareto results show that there is no single design that is best in every category.
+
+A design with a shorter leg can give better force and torque values, while a longer leg can provide more workspace.
+
+This is the main reason for using multi-objective optimization in this project.
+
+
+17. SELECTED DESIGN
+
+The design selected for the final comparison is:
+
+Thigh length = 0.190 m
+
+Shank length = 0.160 m
+
+Transmission ratio = 2.0
+
+Total leg length = 0.350 m
+
+Force capability = 74.011 N
+
+Workspace = 0.320 m
+
+Actuator torque = 1.611 Nm
+
+Moving leg mass = 3.371 kg
+
+
+This design was selected because it gives a good balance between the objectives.
+
+It improves the calculated force capability compared with the baseline and also reduces the actuator torque and moving mass.
+
+The workspace becomes smaller, but it remains a reasonable compromise for the current optimization study.
+
+
+18. BASELINE VS SELECTED DESIGN
+
+The final comparison is:
+
+Parameter                     Baseline       Selected Design       Change
+
+Thigh length                  0.190 m        0.190 m               0.00%
+
+Shank length                  0.175 m        0.160 m              -8.57%
+
+Transmission ratio            2.0            2.0                    0.00%
+
+Total leg length              0.365 m        0.350 m              -4.11%
+
+Force capability              70.766 N       74.011 N             +4.59%
+
+Workspace                     0.350 m        0.320 m              -8.57%
+
+Actuator torque               1.684 Nm       1.611 Nm             -4.38%
+
+Moving leg mass               3.500 kg       3.371 kg             -3.67%
+
+
+The main change is the reduction in shank length from 0.175 m to 0.160 m.
+
+The thigh length and transmission ratio remain unchanged.
+
+The force capability increases by about 4.59%.
+
+The actuator torque value decreases by about 4.38%.
+
+The moving leg mass decreases by about 3.67%.
+
+The workspace decreases by about 8.57%.
+
+So, the selected design is better in some areas but not all areas. The main cost of the improvement is the reduction in workspace.
+
+
+19. PARETO FORCE VS TORQUE
+
+The relationship between force capability and actuator torque is shown in the Pareto plot.
+
+Figure:
+Insert pareto_force_vs_torque.png here.
+
+Caption:
+Force capability versus actuator torque for the Pareto designs.
+
+
+The plot shows that the designs with higher force capability generally have different torque requirements.
+
+The selected design lies in a useful region where the force capability is improved without increasing the actuator torque metric compared with the baseline.
+
+
+20. PARETO FORCE VS MASS
+
+The force versus mass relationship was also plotted.
+
+Figure:
+Insert pareto_force_vs_mass.png here.
+
+Caption:
+Force capability versus moving leg mass for the Pareto designs.
+
+
+The selected design has a force capability of 74.011 N and a moving leg mass of 3.371 kg.
+
+Compared with the baseline, this gives higher force capability with lower estimated moving mass.
+
+
+21. OPTIMIZATION CONVERGENCE
+
+The optimization convergence was saved in:
+
+results/optimization_convergence.csv
+
+
+The corresponding plot is:
+
+optimization_convergence.png
+
+
+Figure:
+Insert optimization_convergence.png here.
+
+Caption:
+Optimization convergence during the design search.
+
+
+The convergence plot was generated to observe how the optimization results changed during the search.
+
+
+22. SENSITIVITY ANALYSIS
+
+A sensitivity analysis was also included in the project.
+
+The results are stored in:
+
+results/sensitivity_analysis.csv
+
+
+The main parameters considered are:
+
+- Thigh length
+- Shank length
+- Transmission ratio
+- Total leg length
+
+
+The purpose of this analysis is to see how changes in the design parameters affect the calculated results.
+
+The results show that the leg geometry has a noticeable effect on force capability and workspace. The transmission ratio affects the actuator-side torque requirement.
+
+This supports the decision to include these parameters in the optimization.
+
+
+23. VERIFICATION
+
+Several tests were included in the project to check the implementation.
+
+The checks include:
+
+- Forward kinematics
+- Analytical Jacobian
+- Numerical Jacobian
+- Mass matrix symmetry
+- Mass matrix positive definiteness
+- Gravity calculation
+- Transmission consistency
+- Torque-limit check
+
+
+The current verification suite reports:
+
+11 tests passed.
+
+
+This gives confidence that the basic mathematical and physics calculations are working as expected.
+
+
+24. TORQUE VALIDATION
+
+The final torque validation values are:
+
+Robot mass = 13.0 kg
+
+Thigh length = 0.190 m
+
+Shank length = 0.175 m
+
+Transmission ratio = 2.0
+
+Actuator torque limit = 11.92 Nm
+
+Maximum calculated torque = 1.8639 Nm
+
+Worst-case angle = 0 degrees
+
+Torque margin = 10.0561 Nm
+
+Validation = PASS
+
+
+The calculated maximum torque is much lower than the available actuator torque limit.
+
+It is important to distinguish this value from the 1.611 Nm actuator torque metric used in the baseline-versus-selected-design comparison. The two values come from different calculations in the project and should not be treated as the same quantity.
+
+
+25. PROJECT FILE STRUCTURE
+
+The project is organized into the following main folders:
+
+code/
+
+config/
+
+data/
+
+figures/
+
+results/
+
+src/
+
+tests/
+
+report/
+
+
+Important files include:
+
+README.md
+
+requirements.txt
+
+run_all.py
+
+
+The source code is separated into modules for kinematics, dynamics, optimization, metrics, plots and transmission.
+
+
+26. RESULTS FILES
+
+The main machine-readable result files are:
+
+angle_sweep.csv
+
+angle_sweep_v2.csv
+
+baseline_vs_optimized.csv
+
+design_optimization.csv
+
+final_results.csv
+
+optimization_convergence.csv
+
+optimization_results.csv
+
+pareto_designs.csv
+
+pareto_front.csv
+
+sensitivity_analysis.csv
+
+workspace_analysis.csv
+
+workspace_force.csv
+
+
+These files contain the numerical results generated by the project.
+
+
+27. GENERATED FIGURES
+
+The project contains the following generated figures:
+
+angle_vs_torque.png
+
+force_capability_workspace.png
+
+optimization_convergence.png
+
+pareto_force_vs_mass.png
+
+pareto_force_vs_torque.png
+
+usable_workspace.png
+
+
+These figures are used in the report to show the main results visually.
+
+
+28. SOFTWARE AND TOOLS
+
+The project was implemented in Python.
+
+The main libraries used are:
+
+NumPy
+
+Matplotlib
+
+Pytest
+
+
+The requirements file contains the required Python packages.
+
+The project also contains automated tests that can be run using Pytest.
+
+
+29. LIMITATIONS
+
+The current project is a simplified computational model.
+
+The main limitations are:
+
+1. The leg is modeled in two dimensions.
+
+2. Three-dimensional leg motion is not included.
+
+3. Detailed motor electrical behavior is not modeled.
+
+4. Transmission efficiency and mechanical losses are simplified.
+
+5. Joint friction and backlash are not fully modeled.
+
+6. Ground contact is not represented as a complete dynamic contact model.
+
+7. Structural deformation is not included.
+
+8. The mass values are based on the current project model and should be replaced by detailed CAD or measured values for a final hardware design.
+
+9. The optimization results depend on the selected design range.
+
+
+30. FUTURE WORK
+
+The project can be extended further by:
+
+- Creating a full 3D leg model.
+- Adding measured motor and gearbox parameters.
+- Adding friction and transmission losses.
+- Including ground contact.
+- Adding structural stress and deformation analysis.
+- Using CAD-based mass and inertia values.
+- Testing the design on physical hardware.
+- Comparing simulation results with experimental force measurements.
+- Running walking and dynamic locomotion simulations.
+- Expanding the optimization range.
+
+
+31. FINAL RESULTS
+
+The most important final results are:
+
+Baseline design:
+
+l1 = 0.190 m
+
+l2 = 0.175 m
+
+gamma = 2.0
+
+Total length = 0.365 m
+
+
+Selected design:
+
+l1 = 0.190 m
+
+l2 = 0.160 m
+
+gamma = 2.0
+
+Total length = 0.350 m
+
+
+Performance comparison:
+
+Force capability:
+
+70.766 N → 74.011 N
+
+Change = +4.59%
+
+
+Workspace:
+
+0.350 m → 0.320 m
+
+Change = -8.57%
+
+
+Actuator torque:
+
+1.684 Nm → 1.611 Nm
+
+Change = -4.38%
+
+
+Moving leg mass:
+
+3.500 kg → 3.371 kg
+
+Change = -3.67%
+
+
+Torque validation:
+
+Maximum calculated torque = 1.8639 Nm
+
+Actuator limit = 11.92 Nm
+
+Torque margin = 10.0561 Nm
+
+Validation = PASS
+
+
+32. CONCLUSION
+
+In this project, a physics-based model was developed to study the effect of leg geometry and transmission ratio on the performance of a quadruped robot leg.
+
+The SvanM2 leg was represented using a planar two-link model. Forward kinematics were used to calculate foot position, and the Jacobian was used for velocity and force calculations. A basic dynamics model was also implemented.
+
+After the basic model was implemented, different leg geometries were evaluated. The optimization considered force capability, workspace, actuator torque and moving mass.
+
+The selected design has a thigh length of 0.190 m, shank length of 0.160 m and transmission ratio of 2.0.
+
+Compared with the baseline, the selected design increases the calculated force capability from 70.766 N to 74.011 N. The actuator torque metric decreases from 1.684 Nm to 1.611 Nm, and the estimated moving mass decreases from 3.500 kg to 3.371 kg.
+
+The main disadvantage is that the workspace decreases from 0.350 m to 0.320 m.
+
+The torque validation also passes. The maximum calculated torque is 1.8639 Nm, which is below the specified actuator limit of 11.92 Nm.
+
+The results show that the selected design is not the best design for every individual objective. Instead, it provides a reasonable balance between force capability, workspace, torque requirement and moving mass.
+
+The current model can be used as a starting point for further work. A future version can include a 3D model, more detailed actuator parameters, contact dynamics and experimental testing.
+
+
+33. REFERENCES
+
+1. SvanM2 robot thesis/documentation supplied with the assessment material.
+
+2. Quadruped Leg Optimization Candidate Assignment supplied for the technical assessment.
+
+3. Standard planar two-link robot forward kinematics and Jacobian formulation.
+
+4. Standard rigid-body robot dynamics formulation.
+
+5. Project source code, generated figures and numerical results in the SvanM2_Leg_Optimization repository.
+
+
+APPENDIX A: BASELINE PARAMETERS
+
+Robot mass = 13.0 kg
+
+Torso length = 0.400 m
+
+Thigh length = 0.190 m
+
+Shank length = 0.175 m
+
+Total leg length = 0.365 m
+
+Transmission ratio = 2.0
+
+Peak actuator torque = 11.92 Nm
+
+Gravity = 9.81 m/s²
+
+
+APPENDIX B: SELECTED DESIGN
+
+Thigh length = 0.190 m
+
+Shank length = 0.160 m
+
+Total leg length = 0.350 m
+
+Transmission ratio = 2.0
+
+Force capability = 74.011 N
+
+Workspace = 0.320 m
+
+Actuator torque = 1.611 Nm
+
+Moving leg mass = 3.371 kg
+
+
+APPENDIX C: TORQUE VALIDATION
+
+Maximum calculated torque = 1.8639 Nm
+
+Worst-case angle = 0 degrees
+
+Actuator torque limit = 11.92 Nm
+
+Torque margin = 10.0561 Nm
+
+Validation status = PASS
+
+
+APPENDIX D: IMPORTANT CSV FILES
+
+final_results.csv
+
+baseline_vs_optimized.csv
+
+pareto_front.csv
+
+pareto_designs.csv
+
+optimization_results.csv
+
+design_optimization.csv
+
+optimization_convergence.csv
+
+sensitivity_analysis.csv
+
+workspace_analysis.csv
+
+workspace_force.csv
+
+angle_sweep.csv
+
+angle_sweep_v2.csv
+
+
+APPENDIX E: FIGURES
+
+1. angle_vs_torque.png
+
+2. force_capability_workspace.png
+
+3. optimization_convergence.png
+
+4. pareto_force_vs_mass.png
+
+5. pareto_force_vs_torque.png
+
+6. usable_workspace.png
+
+
+END OF REPORT
